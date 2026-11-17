@@ -319,3 +319,22 @@ r.ctrl2 = rpart.control(minsplit = 500, minbucket = 150, cp = 0, xval = 10)
 model2 <- rpart(formula = isDelinquent~., data = train, method = "class", control = r.ctrl2)
 model2
 ```
+## Visualise the decision tree
+```{r}
+#Displaying the decision tree
+fancyRpartPlot(model2)
+```
+## Model Validation
+```{r}
+# Predicting on the train dataset
+train_predict.class2 <- predict(model2, train, type="class") # Predicted Classes
+train_predict.score2 <- predict(model2, train) # Predicted Probabilities
+
+# Create confusion matrix for train data predictions
+tab.train2 = table(train$isDelinquent, train_predict.class2)
+tab.train2
+
+# Accuracy on train data
+accuracy.train2 = sum(diag(tab.train2)) / sum(tab.train2)
+accuracy.train2
+```
