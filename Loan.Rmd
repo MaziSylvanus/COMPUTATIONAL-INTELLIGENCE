@@ -30,10 +30,6 @@ plot(pressure)
 Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
 
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-```
-
 ### Load Packages
 
 ```{r warning = FALSE, message = FALSE}
@@ -337,4 +333,125 @@ tab.train2
 # Accuracy on train data
 accuracy.train2 = sum(diag(tab.train2)) / sum(tab.train2)
 accuracy.train2
+```
+Model2 is better than Model1 with a 7% improvement in accuracy on the train data. 
+
+
+```{r}
+model2$variable.importance
+```
+
+Let us see how both the models perform on the test data 
+(? are we actually building a better model or leading to overfitting)
+
+## Model Evaluation
+### MODEL 1
+```{r}
+# Predicting on the test dataset using MODEL 1
+test_predict.class1 <- predict(model1, test, type="class") # Predicted Classes
+test_predict.score1 <- predict(model1, test) # Predicted Probabilities
+
+# Create confusion matrix for test data predictions (using MODEL 1)
+tab.test1 = table(test$isDelinquent, test_predict.class1)
+tab.test1
+
+# Accuracy on train data (MODEL 1 predictions)
+accuracy.test1 = sum(diag(tab.test1)) / sum(tab.test1)
+accuracy.test1
+```
+
+### MODEL 2
+```{r}
+# Predicting on the test dataset using MODEL 2
+test_predict.class2 <- predict(model2, test, type="class") # Predicted Classes
+test_predict.score2 <- predict(model2, test) # Predicted Probabilities
+
+# Create confusion matrix for test data predictions (using MODEL 2)
+tab.test2 = table(test$isDelinquent, test_predict.class2)
+tab.test2
+
+# Accuracy on train data (MODEL 2 predictions)
+accuracy.test2 = sum(diag(tab.test2)) / sum(tab.test2)
+accuracy.test2
+```
+
+## Comparing Models
+```{r}
+Model_Name = c("Baseline", "Model1", "Model2")
+Train_Accuracy_perc = c(66, accuracy.train1*100, accuracy.train2*100)
+Test_Accuracy_perc = c(66, accuracy.test1*100, accuracy.test2*100)
+output = data.frame(Model_Name,Train_Accuracy_perc,Test_Accuracy_perc)
+output
+```
+
+Model2 performs very well both on the test and train data.
+We will use model2 as the final model.
+
+## Model 3 Tuning
+```{r}
+# Let us ease the control parameter restrictions to check if we can get a better better fit
+r.ctrl3 = rpart.control(minsplit = 150, minbucket = 50, cp = 0.005, xval = 10)
+
+# Building the CART model
+
+model3 <- rpart(formula = isDelinquent~., data = train, method = "class", control = r.ctrl2)
+model3
+```
+## Visualise the decision tree
+```{r}
+#Displaying the decision tree
+fancyRpartPlot(model3)
+```
+## Model Validation
+```{r}
+# Predicting on the train dataset
+train_predict.class3 <- predict(model3, train, type="class") # Predicted Classes
+train_predict.score3 <- predict(model3, train) # Predicted Probabilities
+
+# Create confusion matrix for train data predictions
+tab.train3 = table(train$isDelinquent, train_predict.class3)
+tab.train3
+
+# Accuracy on train data
+accuracy.train3 = sum(diag(tab.train3)) / sum(tab.train3)
+accuracy.train3
+```
+## Model 4 Tuning
+```{r}
+# Let us ease the control parameter restrictions to check if we can get a better better fit
+r.ctrl4 = rpart.control(minsplit = 50, minbucket = 15, cp = 0.001, xval = 10)
+
+# Building the CART model
+
+model4 <- rpart(formula = isDelinquent~., data = train, method = "class", control = r.ctrl4)
+model4
+```
+## Model 5 Tuning
+```{r}
+# Let us ease the control parameter restrictions to check if we can get a better better fit
+r.ctrl5 = rpart.control(minsplit = 60, minbucket = 20, cp = 0, xval = 10)
+
+# Building the CART model
+
+model5 <- rpart(formula = isDelinquent~., data = train, method = "class", control = r.ctrl5)
+model5
+```
+## Model 4 Validation
+```{r}
+# Predicting on the train dataset
+train_predict.class4 <- predict(model4, train, type="class") # Predicted Classes
+train_predict.score4 <- predict(model4, train) # Predicted Probabilities
+
+# Create confusion matrix for train data predictions
+tab.train4 = table(train$isDelinquent, train_predict.class4)
+tab.train4
+
+# Accuracy on train data
+accuracy.train4 = sum(diag(tab.train4)) / sum(tab.train4)
+accuracy.train4
+```
+## Visualise the decision tree
+```{r}
+#Displaying the decision tree
+fancyRpartPlot(model4)
 ```
